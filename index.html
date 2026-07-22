@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mentalhealth — 心の状態を、経営データに。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101223;
+    --gray:#5f6577;
+    --gray-2:#9aa0b0;
+    --line:#e6e8f0;
+    --bg:#f6f7fb;
+    --indigo:#4f46e5;
+    --violet:#7c3aed;
+    --cyan:#06b6d4;
+    --grad:linear-gradient(100deg,#4f46e5,#7c3aed 55%,#06b6d4);
+    --grad-soft:linear-gradient(100deg,rgba(79,70,229,.08),rgba(124,58,237,.08) 55%,rgba(6,182,212,.08));
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter','Noto Sans JP',sans-serif;color:var(--ink);line-height:1.9;font-size:15px;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{text-decoration:none;color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  section{padding:104px 0}
+  .label{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo);background:rgba(79,70,229,.08);border-radius:99px;padding:7px 18px;margin-bottom:22px}
+  h2{font-size:38px;font-weight:800;line-height:1.45;letter-spacing:-.01em}
+  h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--gray);margin-top:18px;max-width:640px}
+  .center{text-align:center}
+  .center .lead{margin-left:auto;margin-right:auto}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 34px;border-radius:10px;font-weight:700;font-size:14.5px;transition:.25s}
+  .btn svg{width:15px;height:15px;transition:transform .25s;flex:none}
+  .btn:hover svg{transform:translateX(4px)}
+  .btn-grad{background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(79,70,229,.3)}
+  .btn-grad:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(79,70,229,.4)}
+  .btn-line{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+  .btn-line:hover{border-color:var(--indigo);color:var(--indigo)}
+
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.65,.2,1),transform .8s cubic-bezier(.2,.65,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);width:0;z-index:101}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:.3s}
+  header.scrolled{border-bottom-color:var(--line)}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav ul{display:flex;gap:28px;list-style:none;font-size:13.5px;font-weight:600;color:var(--gray)}
+  nav a:hover{color:var(--indigo)}
+  .header-right{display:flex;align-items:center;gap:14px;flex:none}
+  .lang-switch{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+  .lang-switch button{border:none;background:transparent;padding:6px 14px;font-size:11.5px;font-weight:700;color:var(--gray-2);cursor:pointer;font-family:inherit;transition:.25s}
+  .lang-switch button.active{background:var(--ink);color:#fff}
+  .header-right .btn{padding:9px 20px;font-size:12.5px}
+
+  /* hero */
+  .hero{position:relative;padding:172px 0 100px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(ellipse 800px 500px at 85% 0%,rgba(124,58,237,.10),transparent 60%),
+    radial-gradient(ellipse 600px 450px at 10% 100%,rgba(6,182,212,.10),transparent 60%)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;position:relative}
+  .hero .tag{display:inline-flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 18px;font-size:12.5px;font-weight:600;color:var(--gray);margin-bottom:30px}
+  .hero .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--grad);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.35)}50%{box-shadow:0 0 0 7px rgba(79,70,229,0)}}
+  .hero h1{font-size:52px;font-weight:900;line-height:1.35;letter-spacing:-.02em;margin-bottom:24px}
+  .hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--gray);margin-bottom:40px;font-size:16px;max-width:520px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-note{margin-top:26px;font-size:12px;color:var(--gray-2)}
+
+  /* dashboard mock */
+  .dash{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(16,18,35,.12);padding:26px;position:relative}
+  .dash::before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .dash-head .t{font-size:12.5px;font-weight:700}
+  .dash-head .dots{display:flex;gap:5px}
+  .dash-head .dots span{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:var(--bg);border-radius:10px;padding:12px 14px}
+  .kpi .kl{font-size:9.5px;color:var(--gray-2);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .kpi .kv{font-size:20px;font-weight:800;margin-top:2px}
+  .kpi .kv small{font-size:10px;color:var(--cyan);font-weight:700}
+  .chart{display:flex;align-items:flex-end;gap:7px;height:110px;padding:14px;background:var(--bg);border-radius:10px;margin-bottom:14px}
+  .bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#7c3aed,#4f46e5);opacity:.85;transform:scaleY(0);transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.65,.2,1) forwards}
+  .bar:nth-child(2n){background:linear-gradient(180deg,#06b6d4,#4f46e5)}
+  @keyframes grow{to{transform:scaleY(1)}}
+  .dash-rows{display:grid;gap:8px}
+  .drow{display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--gray)}
+  .drow .nm{width:70px;font-weight:600}
+  .drow .tr{flex:1;height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+  .drow .tr i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+
+  /* logos/stats strip */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+  .strip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:44px 0;text-align:center}
+  .strip .v{font-size:30px;font-weight:800;letter-spacing:-.01em}
+  .strip .v .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .strip .k{font-size:12px;color:var(--gray);margin-top:4px}
+
+  /* pipeline */
+  .pipe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:64px}
+  .pipe-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:38px 32px;position:relative;transition:transform .3s,box-shadow .3s}
+  .pipe-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(16,18,35,.1)}
+  .pipe-card .icon{width:48px;height:48px;border-radius:12px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+  .pipe-card .icon svg{width:22px;height:22px;stroke:var(--indigo)}
+  .pipe-card .step{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--indigo);text-transform:uppercase;margin-bottom:8px}
+  .pipe-card h3{font-size:19px;font-weight:800;margin-bottom:10px}
+  .pipe-card p{font-size:13.5px;color:var(--gray)}
+
+  /* services */
+  .services{background:var(--bg)}
+  .svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:64px}
+  .svc-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px 36px;transition:transform .3s,box-shadow .3s;position:relative}
+  .svc-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(16,18,35,.1)}
+  .svc-card .num{font-size:12px;font-weight:800;color:var(--gray-2);letter-spacing:.12em;margin-bottom:14px}
+  .svc-card h3{font-size:20px;font-weight:800;margin-bottom:12px}
+  .svc-card p{font-size:14px;color:var(--gray)}
+  .svc-card ul{list-style:none;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+  .svc-card li{font-size:13px;padding-left:22px;position:relative;margin-bottom:7px}
+  .svc-card li::before{content:"";position:absolute;left:0;top:10px;width:12px;height:12px;border-radius:4px;background:var(--grad-soft);border:1.5px solid var(--indigo)}
+  .svc-card .stag{position:absolute;top:26px;right:26px;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:5px 14px;border-radius:99px;background:var(--grad);color:#fff}
+  .svc-card .stag.soft{background:var(--bg);color:var(--gray)}
+
+  /* trust */
+  .trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+  .trust-card{border:1px solid var(--line);border-radius:16px;padding:34px 30px;background:#fff}
+  .trust-card h4{font-size:15.5px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .trust-card h4 svg{width:18px;height:18px;stroke:var(--indigo);flex:none}
+  .trust-card p{font-size:13px;color:var(--gray)}
+
+  /* pricing */
+  .price-box{max-width:880px;margin:64px auto 0;display:grid;grid-template-columns:1.1fr .9fr;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(16,18,35,.08)}
+  .price-main{padding:52px 48px}
+  .price-main .pl{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--indigo);text-transform:uppercase;margin-bottom:12px}
+  .price-main h3{font-size:24px;font-weight:800;margin-bottom:10px}
+  .price-main p{font-size:13.5px;color:var(--gray)}
+  .price-main .amount{margin:26px 0;display:flex;align-items:baseline;gap:8px}
+  .price-main .amount b{font-size:44px;font-weight:900;letter-spacing:-.02em}
+  .price-main .amount span{font-size:13px;color:var(--gray)}
+  .price-side{background:var(--bg);padding:52px 44px;border-left:1px solid var(--line)}
+  .price-side .pt{font-size:13px;font-weight:800;margin-bottom:16px}
+  .price-side ul{list-style:none}
+  .price-side li{font-size:13px;padding-left:24px;position:relative;margin-bottom:10px}
+  .price-side li::before{content:"✓";position:absolute;left:0;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* faq */
+  .faq-list{max-width:800px;margin:56px auto 0}
+  details{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:#fff;transition:border-color .3s}
+  details:hover{border-color:rgba(79,70,229,.4)}
+  summary{padding:20px 56px 20px 26px;font-weight:700;cursor:pointer;list-style:none;position:relative;font-size:14.5px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--indigo);transition:transform .3s;font-weight:400}
+  details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+  .faq-body{overflow:hidden;max-height:0;transition:max-height .45s cubic-bezier(.2,.65,.2,1)}
+  .faq-body p{padding:0 26px 22px;font-size:13.5px;color:var(--gray)}
+
+  .cta-band{margin:0 28px 104px;border-radius:24px;background:var(--ink);color:#fff;text-align:center;padding:96px 28px;position:relative;overflow:hidden}
+  .cta-band::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(ellipse 600px 360px at 20% 120%,rgba(79,70,229,.35),transparent 60%),
+    radial-gradient(ellipse 600px 360px at 85% -20%,rgba(6,182,212,.25),transparent 60%)}
+  .cta-band h2{color:#fff;position:relative}
+  .cta-band p{color:#b6bac9;margin:16px 0 40px;position:relative}
+  .cta-band .btn{position:relative}
+
+  footer{border-top:1px solid var(--line);padding:48px 0;font-size:13px;color:var(--gray)}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+  .footer-links{display:flex;gap:24px;flex-wrap:wrap}
+  footer a:hover{color:var(--indigo)}
+
+  @media(max-width:920px){
+    section{padding:76px 0}
+    .hero{padding:140px 0 70px}
+    .hero-grid{grid-template-columns:1fr}
+    .hero h1{font-size:34px}
+    h2{font-size:27px}
+    .pipe-grid,.trust-grid{grid-template-columns:1fr}
+    .svc-grid{grid-template-columns:1fr}
+    .price-box{grid-template-columns:1fr}
+    .price-side{border-left:none;border-top:1px solid var(--line)}
+    .strip-grid{grid-template-columns:1fr 1fr}
+    nav{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+    .bar{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header id="hd">
+  <div class="wrap header-inner">
+    <a href="#" class="logo">AI <b>Mentalhealth</b></a>
+    <nav>
+      <ul>
+        <li><a href="#product" data-i18n="nav1">プロダクト</a></li>
+        <li><a href="#tech" data-i18n="nav2">テクノロジー</a></li>
+        <li><a href="#services" data-i18n="nav3">サービス</a></li>
+        <li><a href="#price" data-i18n="nav4">料金</a></li>
+        <li><a href="#faq" data-i18n="nav5">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="header-right">
+      <div class="lang-switch" id="langSwitch">
+        <button data-lang="ja" class="active">JA</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <a class="btn btn-grad" href="https://ai-mentalhealth.clinic/contact-us/"><span data-i18n="navCta">デモを申し込む</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag rv"><span class="dot"></span><span data-i18n="heroTag">メンタルヘルスAIプラットフォーム</span></span>
+      <h1 class="rv d1" data-i18n="heroH1">心の状態を、<br><span class="g">経営データ</span>に。</h1>
+      <p class="rv d2" data-i18n="heroDesc">従業員とAIの日々の自然な対話が、組織のコンディションを映すデータになる。AI Mentalhealthは、対話AI・マルチモーダル解析・組織アナリティクスをひとつにした、企業向けメンタルヘルスAIプラットフォームです。</p>
+      <div class="cta-row rv d3">
+        <a class="btn btn-grad" href="https://ai-mentalhealth.clinic/contact-us/"><span data-i18n="ctaDemo">デモを申し込む</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-line" href="https://ai-mentalhealth.clinic/contact-us/"><span data-i18n="ctaDl">資料ダウンロード</span></a>
+      </div>
+      <div class="hero-note rv d3" data-i18n="heroNote">導入は最短1〜2ヶ月 ─ 従業員1人あたり月415円から</div>
+    </div>
+    <div class="dash rv d2" aria-hidden="true">
+      <div class="dash-head">
+        <span class="t">Organization Dashboard</span>
+        <span class="dots"><span></span><span></span><span></span></span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="kl">Engagement</div><div class="kv">87.2<small> ▲ 4.1%</small></div></div>
+        <div class="kpi"><div class="kl">Condition</div><div class="kv">B+<small> stable</small></div></div>
+        <div class="kpi"><div class="kl">Dialogue / wk</div><div class="kv">3.4<small> ▲ 0.6</small></div></div>
+      </div>
+      <div class="chart">
+        <div class="bar" style="height:42%;animation-delay:.1s"></div>
+        <div class="bar" style="height:58%;animation-delay:.2s"></div>
+        <div class="bar" style="height:47%;animation-delay:.3s"></div>
+        <div class="bar" style="height:66%;animation-delay:.4s"></div>
+        <div class="bar" style="height:72%;animation-delay:.5s"></div>
+        <div class="bar" style="height:60%;animation-delay:.6s"></div>
+        <div class="bar" style="height:81%;animation-delay:.7s"></div>
+        <div class="bar" style="height:74%;animation-delay:.8s"></div>
+        <div class="bar" style="height:88%;animation-delay:.9s"></div>
+      </div>
+      <div class="dash-rows">
+        <div class="drow"><span class="nm">Sales</span><span class="tr"><i style="width:78%"></i></span></div>
+        <div class="drow"><span class="nm">Engineering</span><span class="tr"><i style="width:64%"></i></span></div>
+        <div class="drow"><span class="nm">Corporate</span><span class="tr"><i style="width:85%"></i></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="wrap strip-grid">
+    <div class="rv"><div class="v"><span class="g">24/365</span></div><div class="k" data-i18n="st1">AIによる常時対応</div></div>
+    <div class="rv d1"><div class="v"><span class="g">¥415</span><span style="font-size:14px">〜</span></div><div class="k" data-i18n="st2">従業員1人あたり月額</div></div>
+    <div class="rv d2"><div class="v"><span class="g">30+</span></div><div class="k" data-i18n="st3">グループ支援事業所数</div></div>
+    <div class="rv d3"><div class="v"><span class="g">9</span><span style="font-size:14px">名</span></div><div class="k" data-i18n="st4">監修に関わる医師数</div></div>
+  </div>
+</div>
+
+<section id="tech">
+  <div class="wrap">
+    <div class="center">
+      <span class="label rv">Data Pipeline</span>
+      <h2 class="rv d1" data-i18n="techH2">対話が、<span class="g">データ</span>になるまで。</h2>
+      <p class="lead rv d2" data-i18n="techLead">アンケートでもストレスチェックでもなく、日常の対話そのものをデータソースに。取得から活用まで、すべてがひとつのプラットフォームで完結します。</p>
+    </div>
+    <div class="pipe-grid">
+      <div class="pipe-card rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="step">01 — Collect</div>
+        <h3 data-i18n="p1h">自然対話によるデータ取得</h3>
+        <p data-i18n="p1p">CBTの知見を反映したLLMとの自然な会話が入口。入力の手間や心理的ハードルがなく、続くから、データが蓄積されます。テキスト・音声・表情のマルチモーダル取得に対応。</p>
+      </div>
+      <div class="pipe-card rv d1">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"/></svg></div>
+        <div class="step">02 — Analyze</div>
+        <h3 data-i18n="p2h">マルチモーダル感情解析</h3>
+        <p data-i18n="p2p">対話ログ・音声・表情のシグナルを統合解析し、個人のコンディション変化と組織全体の傾向をモデル化。多変量解析で「どこに、何が起きているか」を定量化します。</p>
+      </div>
+      <div class="pipe-card rv d2">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="step">03 — Act</div>
+        <h3 data-i18n="p3h">組織アクションへの接続</h3>
+        <p data-i18n="p3p">ダッシュボードとレポートが、人事・経営の意思決定に直結。個人にはAIが即時に寄り添い、組織には施策とKPIを提示。データが打ち手に変わります。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="product">
+  <div class="wrap">
+    <div class="center">
+      <span class="label rv">Product</span>
+      <h2 class="rv d1" data-i18n="prodH2">Dr. Avatar</h2>
+      <p class="lead rv d2" data-i18n="prodLead">プラットフォームの中核となる、企業向けAI対話プロダクト。話す・測る・寄り添うがひとつの体験で完結します。</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card rv">
+        <span class="stag" data-i18n="tagCore">CORE</span>
+        <div class="num">PRODUCT 01</div>
+        <h3 data-i18n="pr1h">AI対話エンジン</h3>
+        <p data-i18n="pr1p">CBTベースのLLMカウンセリングが24時間365日、従業員一人ひとりに対応。落ち込みのサインには専門家知見を反映した応答設計で寄り添います。</p>
+        <ul>
+          <li data-i18n="pr1b1">24時間365日のAI対話</li>
+          <li data-i18n="pr1b2">CBTベースの応答設計</li>
+          <li data-i18n="pr1b3">スマホ・PCですぐ利用可能</li>
+        </ul>
+      </div>
+      <div class="svc-card rv d1">
+        <span class="stag" data-i18n="tagCore">CORE</span>
+        <div class="num">PRODUCT 02</div>
+        <h3 data-i18n="pr2h">組織アナリティクス</h3>
+        <p data-i18n="pr2p">個人コンディションの可視化ダッシュボードと、人事・労務向けの組織傾向レポート。弁護士監修のリーガルレポートで安全配慮義務への取り組みも整理できます。</p>
+        <ul>
+          <li data-i18n="pr2b1">個人・組織のコンディション可視化</li>
+          <li data-i18n="pr2b2">組織傾向レポート(人事・労務向け)</li>
+          <li data-i18n="pr2b3">弁護士監修リーガルレポート</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="center">
+      <span class="label rv">Services</span>
+      <h2 class="rv d1" data-i18n="svcH2">データを、<span class="g">成果</span>に変える4つのサービス。</h2>
+      <p class="lead rv d2" data-i18n="svcLead">プロダクトの導入から、蓄積されたデータの活用まで。コンサルティングも、プラットフォームを支えるサービスのひとつです。</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card rv">
+        <div class="num">SERVICE 01</div>
+        <h3 data-i18n="sv1h">SaaS導入・オンボーディング</h3>
+        <p data-i18n="sv1p">Dr.Avatarの導入設計から社内展開、従業員向け説明会、運用開始後3ヶ月の定着支援まで。最短1〜2ヶ月で運用開始できます。</p>
+      </div>
+      <div class="svc-card rv d1">
+        <div class="num">SERVICE 02</div>
+        <h3 data-i18n="sv2h">ピープルアナリティクス</h3>
+        <p data-i18n="sv2p">蓄積された対話データ・ストレスチェック・人事データを統合し、多変量解析で離職・不調の先行指標を発見。「測るだけ」で終わらせません。</p>
+      </div>
+      <div class="svc-card rv d2">
+        <div class="num">SERVICE 03</div>
+        <h3 data-i18n="sv3h">コンサルティング</h3>
+        <p data-i18n="sv3p">データにもとづく施策設計・KPI設計・効果測定を支援。産業医・EAP・ストレスチェックなど既存施策との連携最適化も、データドリブンに設計します。</p>
+      </div>
+      <div class="svc-card rv d3">
+        <div class="num">SERVICE 04</div>
+        <h3 data-i18n="sv4h">AIローカライズ・監修</h3>
+        <p data-i18n="sv4p">海外メンタルヘルスAIの日本市場向けローカライズと、AIプロダクトへの専門家監修。対話設計・リスク対応設計を含め、日本で安全に展開するための技術支援を提供します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="center">
+      <span class="label rv">Trust</span>
+      <h2 class="rv d1" data-i18n="trustH2">エンタープライズ品質の信頼性</h2>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card rv">
+        <h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="t1h">プライバシー設計</span></h4>
+        <p data-i18n="t1p">対話内容は暗号化。企業側には個人を特定できない統計情報のみを提供し、従業員が安心して使える設計です。</p>
+      </div>
+      <div class="trust-card rv d1">
+        <h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-i18n="t2h">専門家による監修</span></h4>
+        <p data-i18n="t2p">応答設計・リスク対応は、臨床・研究の第一線に立つ精神科医チームが監修。AIの品質を専門知で担保します。</p>
+      </div>
+      <div class="trust-card rv d2">
+        <h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg><span data-i18n="t3h">リーガル対応</span></h4>
+        <p data-i18n="t3p">弁護士監修のリーガルレポートで、職場環境整備・安全配慮義務への取り組み状況を整理する材料を提供します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="price" style="padding-top:104px">
+  <div class="wrap">
+    <div class="center">
+      <span class="label rv">Pricing</span>
+      <h2 class="rv d1" data-i18n="priceH2">シンプルな料金体系</h2>
+    </div>
+    <div class="price-box rv">
+      <div class="price-main">
+        <div class="pl" data-i18n="plLabel">Platform Plan</div>
+        <h3 data-i18n="plH3">AI Mentalhealth Platform</h3>
+        <p data-i18n="plDesc">Dr.Avatarの全機能と組織アナリティクスを含む基本プラン。2年目以降は月割契約も可能です。</p>
+        <div class="amount"><b>¥4,980</b><span data-i18n="plUnit">/ 従業員・年(税別) ─ 月換算415円〜</span></div>
+        <a class="btn btn-grad" href="https://ai-mentalhealth.clinic/contact-us/"><span data-i18n="plBtn">見積もりを依頼する</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="price-side">
+        <div class="pt" data-i18n="psT">含まれるもの</div>
+        <ul>
+          <li data-i18n="ps1">AI対話機能(24時間365日)</li>
+          <li data-i18n="ps2">個人コンディション可視化ダッシュボード</li>
+          <li data-i18n="ps3">組織傾向レポート</li>
+          <li data-i18n="ps4">リーガルレポート(弁護士監修)</li>
+          <li data-i18n="ps5">メール・チャットサポート</li>
+        </ul>
+        <div class="pt" style="margin-top:22px" data-i18n="psT2">オプション(別途見積)</div>
+        <ul>
+          <li data-i18n="ps6">導入・定着の伴走支援(3ヶ月)</li>
+          <li data-i18n="ps7">ピープルアナリティクス/コンサルティング</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0;background:var(--bg)">
+  <div class="wrap" style="padding-top:104px;padding-bottom:0">
+    <div class="center">
+      <span class="label rv">FAQ</span>
+      <h2 class="rv d1" data-i18n="faqH2">よくあるご質問</h2>
+    </div>
+    <div class="faq-list rv">
+      <details>
+        <summary data-i18n="q1">どのような企業が対象ですか?</summary>
+        <div class="faq-body"><p data-i18n="a1">従業員のメンタルヘルスとエンゲージメントに取り組むすべての企業が対象です。既存施策の形骸化や、データにもとづく人事施策を強化したい企業に特に適しています。規模は問いません。</p></div>
+      </details>
+      <details>
+        <summary data-i18n="q2">AIによる診断を行うのですか?</summary>
+        <div class="faq-body"><p data-i18n="a2">行いません。本サービスは医療上の診断を行うものではなく、専門家知見を踏まえたマルチモーダル分析により、心の変化の兆候把握を目的としています。</p></div>
+      </details>
+      <details>
+        <summary data-i18n="q3">個人情報の取り扱いは?</summary>
+        <div class="faq-body"><p data-i18n="a3">対話内容は暗号化され、企業側には個人が特定できる形では提供されません。組織全体の傾向として統計的に分析した情報のみを提供します。</p></div>
+      </details>
+      <details>
+        <summary data-i18n="q4">既存のストレスチェックやEAPと併用できますか?</summary>
+        <div class="faq-body"><p data-i18n="a4">可能です。既存データとの統合分析により、単体では見えなかった先行指標の発見が期待できます。連携・最適化の設計はコンサルティングサービスで支援します。</p></div>
+      </details>
+      <details>
+        <summary data-i18n="q5">導入までの期間は?</summary>
+        <div class="faq-body"><p data-i18n="a5">お問い合わせから運用開始まで通常1〜2ヶ月です。ヒアリング、デモ、導入設計、初期設定、従業員向け説明会を経て運用を開始します。</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg);padding-bottom:0">
+  <div class="cta-band" style="margin:0 auto;max-width:1120px">
+    <h2 class="rv" data-i18n="ctaH2">組織の状態を、<br>推測から計測へ。</h2>
+    <p class="rv d1" data-i18n="ctaP">デモで、対話データが組織のダッシュボードに変わる様子をご覧ください。</p>
+    <a class="btn btn-grad rv d2" href="https://ai-mentalhealth.clinic/contact-us/"><span data-i18n="ctaBtn">デモを申し込む</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <div style="height:104px;background:var(--bg)"></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div class="logo">AI <b>Mentalhealth</b></div>
+      <div class="footer-links">
+        <a href="https://ai-mentalhealth.clinic/contact" data-i18n="ft1">お問い合わせ</a>
+        <a href="https://ai-mentalhealth.clinic/privacy-policy" data-i18n="ft2">プライバシーポリシー</a>
+        <a href="https://ai-mentalhealth.clinic/terms-of-service" data-i18n="ft3">利用規約</a>
+        <a href="https://ai-mentalhealth.clinic/infomation" data-i18n="ft4">特定商取引法に基づく表示</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+var I18N = {
+  en:{
+    nav1:"Product",nav2:"Technology",nav3:"Services",nav4:"Pricing",nav5:"FAQ",navCta:"Request a Demo",
+    heroTag:"Mental Health AI Platform",
+    heroH1:"Turn wellbeing into<br><span class=\"g\">management data</span>.",
+    heroDesc:"Daily, natural conversations between employees and AI become data that reflects your organization's condition. AI Mentalhealth unifies conversational AI, multimodal analysis and organizational analytics into one enterprise platform.",
+    ctaDemo:"Request a Demo",ctaDl:"Download Materials",
+    heroNote:"Deploy in 1–2 months — from ¥415 per employee per month",
+    st1:"Always-on AI response",st2:"Per employee / month",st3:"Client sites (group)",st4:"Supervising physicians",
+    techH2:"From conversation<br>to <span class=\"g\">data</span>.",
+    techLead:"Not surveys. Not stress checks. Everyday dialogue itself is the data source — captured, analyzed and activated on a single platform.",
+    p1h:"Data capture through natural dialogue",
+    p1p:"CBT-informed LLM conversation is the entry point. No forms, no friction — because it continues, data accumulates. Supports multimodal capture across text, voice and facial signals.",
+    p2h:"Multimodal emotion analytics",
+    p2p:"Dialogue logs, voice and facial signals are analyzed together, modeling individual condition changes and organization-wide trends. Multivariate analysis quantifies what is happening, and where.",
+    p3h:"Connected to organizational action",
+    p3p:"Dashboards and reports feed directly into HR and executive decisions. AI responds to individuals in real time; the organization gets programs and KPIs. Data becomes action.",
+    prodH2:"Dr. Avatar",
+    prodLead:"The core AI dialogue product of the platform. Talk, measure and care — completed in one experience.",
+    tagCore:"CORE",
+    pr1h:"AI Dialogue Engine",
+    pr1p:"CBT-based LLM counseling supports every employee, 24/7/365. Expert-informed response design accompanies early signs of distress.",
+    pr1b1:"24/7/365 AI dialogue",pr1b2:"CBT-based response design",pr1b3:"Instant access on phone & PC",
+    pr2h:"Organizational Analytics",
+    pr2p:"Personal condition dashboards plus organizational trend reports for HR. Lawyer-supervised legal reports help document duty-of-care efforts.",
+    pr2b1:"Individual & organizational visibility",pr2b2:"Trend reports for HR & labor",pr2b3:"Lawyer-supervised legal reports",
+    svcH2:"Four services that turn data into <span class=\"g\">results</span>.",
+    svcLead:"From deployment to activating accumulated data. Consulting is one of the services that supports the platform.",
+    sv1h:"SaaS Deployment & Onboarding",
+    sv1p:"From rollout design and internal launch to employee briefings and three months of adoption support. Live in as little as 1–2 months.",
+    sv2h:"People Analytics",
+    sv2p:"Integrate dialogue data, stress checks and HR data; multivariate analysis surfaces leading indicators of turnover and distress. We never stop at measuring.",
+    sv3h:"Consulting",
+    sv3p:"Data-driven program design, KPI design and measurement. We also optimize integration with existing programs — occupational physicians, EAP, stress checks — all driven by data.",
+    sv4h:"AI Localization & Supervision",
+    sv4p:"Japan-market localization for global mental-health AI, plus expert supervision of AI products — dialogue design and risk-response design for safe deployment in Japan.",
+    trustH2:"Enterprise-grade trust",
+    t1h:"Privacy by design",
+    t1p:"Conversations are encrypted. Employers receive only statistics that cannot identify individuals — a design employees can trust.",
+    t2h:"Expert supervision",
+    t2p:"Response and risk design are supervised by a team of psychiatrists at the forefront of clinical practice and research.",
+    t3h:"Legal readiness",
+    t3p:"Lawyer-supervised legal reports help organize your duty-of-care and workplace-environment documentation.",
+    priceH2:"Simple pricing",
+    plLabel:"Platform Plan",plH3:"AI Mentalhealth Platform",
+    plDesc:"All Dr.Avatar features plus organizational analytics. Monthly billing available from the second year.",
+    plUnit:"/ employee / year (excl. tax) — from ¥415 per month",
+    plBtn:"Request a Quote",
+    psT:"Included",
+    ps1:"AI dialogue (24/7/365)",ps2:"Personal condition dashboards",ps3:"Organizational trend reports",ps4:"Legal reports (lawyer-supervised)",ps5:"Email & chat support",
+    psT2:"Options (separate quote)",
+    ps6:"Deployment & adoption support (3 months)",ps7:"People analytics / consulting",
+    faqH2:"Questions",
+    q1:"What kinds of companies do you serve?",
+    a1:"Any company working on employee mental health and engagement. Especially suited to organizations whose current programs have stalled, or that want data-driven HR action. All sizes welcome.",
+    q2:"Does the AI make medical diagnoses?",
+    a2:"No. The service does not perform medical diagnosis. Multimodal analysis informed by expert knowledge aims to detect early signs of change in wellbeing.",
+    q3:"How is personal data handled?",
+    a3:"Conversations are encrypted and never provided to employers in personally identifiable form. Only statistically analyzed, organization-level trends are shared.",
+    q4:"Can it work alongside existing stress checks or EAP?",
+    a4:"Yes. Integrated analysis with existing data can surface leading indicators invisible to any single tool. Our consulting service designs the integration.",
+    q5:"How long does deployment take?",
+    a5:"Typically 1–2 months from inquiry to launch: hearing, demo, rollout design, setup and employee briefing.",
+    ctaH2:"From guessing<br>to measuring.",
+    ctaP:"See a demo of dialogue data turning into your organization's dashboard.",
+    ctaBtn:"Request a Demo",
+    ft1:"Contact",ft2:"Privacy Policy",ft3:"Terms of Service",ft4:"Commercial Disclosure"
+  }
+};
+
+(function(){
+  var JA = {};
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ JA[el.dataset.i18n] = el.innerHTML; });
+  I18N.ja = JA;
+
+  function setLang(lang){
+    var dict = I18N[lang] || I18N.ja;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.dataset.i18n;
+      el.innerHTML = (dict[k] !== undefined) ? dict[k] : I18N.ja[k];
+    });
+    document.documentElement.lang = lang;
+    document.querySelectorAll('#langSwitch button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    document.querySelectorAll('details[open] .faq-body').forEach(function(b){
+      b.style.maxHeight = b.scrollHeight + 'px';
+    });
+  }
+  document.querySelectorAll('#langSwitch button').forEach(function(b){
+    b.addEventListener('click', function(){ setLang(b.dataset.lang); });
+  });
+
+  var hd=document.getElementById('hd'),pg=document.getElementById('progress');
+  function onScroll(){
+    var y=window.scrollY;
+    hd.classList.toggle('scrolled',y>30);
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    pg.style.width=(h>0?(y/h*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:0.12,rootMargin:'0px 0px -50px 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  document.querySelectorAll('details').forEach(function(d){
+    var body=d.querySelector('.faq-body');if(!body)return;
+    d.querySelector('summary').addEventListener('click',function(ev){
+      ev.preventDefault();
+      if(d.open){body.style.maxHeight='0';setTimeout(function(){d.open=false;},450);}
+      else{d.open=true;requestAnimationFrame(function(){body.style.maxHeight=body.scrollHeight+'px';});}
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
